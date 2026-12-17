@@ -16,9 +16,8 @@ var state_time := 0.0
 var blocking := false
 var dodge_dir := Vector3.ZERO
 var hit_done := false
-var body_mesh: MeshInstance3D
 var fist: MeshInstance3D
-var mat: StandardMaterial3D
+var shirt_mat: StandardMaterial3D
 
 func _ready() -> void:
 	var col := CollisionShape3D.new()
@@ -27,27 +26,15 @@ func _ready() -> void:
 	cap.height = 1.8
 	col.shape = cap
 	add_child(col)
-	body_mesh = MeshInstance3D.new()
-	var cm := CapsuleMesh.new()
-	cm.radius = 0.4
-	cm.height = 1.8
-	mat = StandardMaterial3D.new()
-	mat.albedo_color = Color(0.2, 0.5, 0.9)
-	cm.material = mat
-	body_mesh.mesh = cm
-	add_child(body_mesh)
-	fist = MeshInstance3D.new()
-	var sm := SphereMesh.new()
-	sm.radius = 0.15
-	sm.height = 0.3
-	fist.mesh = sm
-	fist.position = Vector3(0.3, 0.3, -0.5)
-	add_child(fist)
+	var parts := Builder.humanoid(self, Color(0.1, 0.14, 0.32))
+	fist = parts["fist"]
+	shirt_mat = parts["shirt"]
+	fist.position = Vector3(0.34, 0.0, -0.1)
 
 func _physics_process(delta: float) -> void:
 	state_time += delta
 	blocking = Input.is_action_pressed("block") and state == "idle"
-	mat.albedo_color = Color(0.9, 0.8, 0.2) if blocking else Color(0.2, 0.5, 0.9)
+	shirt_mat.albedo_color = Color(0.8, 0.7, 0.2) if blocking else Color(0.1, 0.14, 0.32)
 
 	if not is_on_floor():
 		velocity.y -= GRAVITY * delta
@@ -97,7 +84,7 @@ func _move(_delta: float) -> void:
 func _attack(_delta: float, windup: float, total: float, damage: float, reach_mul: float) -> void:
 	velocity.x = 0
 	velocity.z = 0
-	fist.position.z = -0.5 - (1.0 * reach_mul if state_time > windup and state_time < total else 0.0)
+	fist.position.z = -0.1 - (0.9 * reach_mul if state_time > windup and state_time < total else 0.0)
 	if state_time >= windup and not hit_done:
 		hit_done = true
 		for e in get_tree().get_nodes_in_group("enemies"):
@@ -108,7 +95,7 @@ func _attack(_delta: float, windup: float, total: float, damage: float, reach_mu
 				e.take_hit(damage, to.normalized())
 				hit_landed.emit(damage)
 	if state_time >= total:
-		fist.position.z = -0.5
+		fist.position.z = -0.1
 		_start("idle")
 
 func take_hit(damage: float, from_dir: Vector3) -> void:

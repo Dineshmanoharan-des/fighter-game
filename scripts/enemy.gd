@@ -18,15 +18,8 @@ func _ready() -> void:
 	cap.height = 1.8
 	col.shape = cap
 	add_child(col)
-	var m := MeshInstance3D.new()
-	var cm := CapsuleMesh.new()
-	cm.radius = 0.4
-	cm.height = 1.8
-	mat = StandardMaterial3D.new()
-	mat.albedo_color = Color(0.8, 0.2, 0.2)
-	cm.material = mat
-	m.mesh = cm
-	add_child(m)
+	var parts := Builder.humanoid(self, Color(0.25, 0.25, 0.28), false)
+	mat = parts["shirt"]
 
 func _physics_process(delta: float) -> void:
 	state_time += delta
@@ -39,7 +32,7 @@ func _physics_process(delta: float) -> void:
 	var dist := to.length()
 	match state:
 		"chase":
-			mat.albedo_color = Color(0.8, 0.2, 0.2)
+			mat.albedo_color = Color(0.25, 0.25, 0.28)
 			if dist > 1.6:
 				var d := to.normalized()
 				velocity.x = d.x * SPEED
